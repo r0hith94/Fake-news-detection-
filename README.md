@@ -1,22 +1,56 @@
-# Fake News Detection 📰
+# 📰 Fake News Detection System
 
-A machine learning based Fake News Detection system using **TensorFlow**, **Flask**, and **React**.
+A full-stack Fake News Detection web application that classifies news articles as FAKE or REAL using a deep learning model.  
+This project demonstrates end-to-end machine learning deployment, from browser input to model prediction using a Flask REST API.
 
-## Features
-- Detects fake vs real news
-- REST API using Flask
-- Deep learning model
-- Tokenizer-based text preprocessing
-- Confidence score output
+---
+
+##  Features
+
+- Detects FAKE vs REAL news articles
+- Deep learning model built using TensorFlow / Keras
+- Flask REST API for model inference
+- Frontend built using HTML, CSS, and JavaScript
+- Uses POST requests for secure text transmission
+- Returns prediction with confidence score
+- Proper error handling and validation
+
+---
 
 ## Tech Stack
-- Python
-- TensorFlow / Keras
-- Flask
-- React (Frontend)
-- Git & GitHub
 
-## How to Run Backend
-```bash
-pip install -r requirements.txt
-python app.py
+### Frontend
+- HTML
+- CSS
+- JavaScript (Vanilla JS)
+
+### Backend
+- Python
+- Flask
+- Flask-CORS
+
+### Machine Learning
+- TensorFlow / Keras
+- Tokenizer-based text preprocessing
+- Trained Deep Learning model (.h5)
+
+### Tools
+- Git
+- GitHub
+
+---
+
+##  How It Works (ML Pipeline)
+
+User Input (Text)  
+→ Tokenizer (Text to Numbers)  
+→ Padding (Fixed Length)  
+→ Neural Network Model  
+→ Probability Score  
+→ FAKE / REAL Prediction  
+→ Confidence Percentage  
+
+---
+
+
+
