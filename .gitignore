@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+env/
+
+# ML models (optional: see note)
+*.h5
+*.pkl
+
+# Datasets
+*.csv
+
+# Node modules
+node_modules/
+
+# OS files
+.DS_Store
