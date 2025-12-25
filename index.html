@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake News Detector</title>
+    <style>
+    :root {
+        --primary: #3b82f6; /* Electric Blue */
+        --primary-hover: #2563eb;
+        --bg-dark: #0f172a; /* Deep Slate Navy */
+        --card-bg: #1e293b; /* Lighter Slate for the container */
+        --text-main: #f1f5f9;
+        --text-muted: #94a3b8;
+        --success: #10b981;
+        --danger: #ef4444;
+        --border: #334155;
+        --input-bg: #0f172a;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        background-color: var(--bg-dark);
+        /* Subtle glowing gradient in the corner for depth */
+        background-image: radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        color: var(--text-main);
+    }
+
+    .container {
+        background: var(--card-bg);
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        max-width: 720px;
+        width: 100%;
+        padding: 40px;
+    }
+
+    /* Header Section */
+    .header {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+
+    h1 {
+        color: #fff;
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        margin-bottom: 12px;
+    }
+
+    .subtitle {
+        color: var(--text-muted);
+        font-size: 1rem;
+    }
+
+    /* Input Styling */
+    .input-group {
+        margin-bottom: 24px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 10px;
+        color: var(--text-main);
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+    }
+
+    textarea {
+        width: 100%;
+        padding: 18px;
+        background-color: var(--input-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        color: #fff;
+        font-size: 1rem;
+        line-height: 1.6;
+        resize: vertical;
+        min-height: 180px;
+        font-family: inherit;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    /* Button Styling */
+    button {
+        width: 100%;
+        padding: 16px;
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    button:hover {
+        background-color: var(--primary-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);
+    }
+
+    button:active {
+        transform: translateY(0);
+    }
+
+    /* Result Cards */
+    .result {
+        margin-top: 32px;
+        padding: 24px;
+        border-radius: 12px;
+        display: none;
+        animation: slideUp 0.4s ease-out;
+    }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result.show {
+        display: block;
+    }
+
+    .result.fake {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid var(--danger);
+    }
+
+    .result.real {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid var(--success);
+    }
+
+    .result-label {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .result.fake .result-label { color: #f87171; }
+    .result.real .result-label { color: #34d399; }
+
+    .confidence {
+        font-size: 1rem;
+        color: var(--text-main);
+        opacity: 0.9;
+    }
+
+    /* Loading Spinner */
+    .loading {
+        display: none;
+        margin-top: 24px;
+        text-align: center;
+    }
+
+    .loading.show { display: block; }
+
+    .spinner {
+        border: 3px solid rgba(255, 255, 255, 0.1);
+        border-top: 3px solid var(--primary);
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Debug/Error/History */
+    .error {
+        background: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+        padding: 16px;
+        border-radius: 8px;
+        margin-top: 20px;
+    }
+
+    .debug-info {
+        margin-top: 20px;
+        padding: 15px;
+        background: rgba(15, 23, 42, 0.5);
+        border-radius: 8px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+    }
+</style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Fake News Detector</h1>
+        <p class="subtitle">Powered by AI - Paste any news article to check its authenticity</p>
+
+        <div class="input-group">
+            <label for="newsText">Enter News Article:</label>
+            <textarea 
+                id="newsText" 
+                placeholder="Paste the news article title and text here..."></textarea>
+        </div>
+
+        <button id="analyzeBtn" onclick="analyzeNews()">Analyze News</button>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="result" id="result">
+            <div class="result-label" id="resultLabel"></div>
+            <div class="confidence" id="confidence"></div>
+            <div class="debug-info" id="debugInfo"></div>
+        </div>
+    </div>
+
+    <script>
+        // Try multiple API URLs
+        const API_URLS = [
+            'http://127.0.0.1:5000/predict',
+            'http://localhost:5000/predict'
+        ];
+
+        async function analyzeNews() {
+            const text = document.getElementById('newsText').value.trim();
+            const resultDiv = document.getElementById('result');
+            const loadingDiv = document.getElementById('loading');
+            const errorDiv = document.getElementById('error');
+            const btn = document.getElementById('analyzeBtn');
+
+            // Reset previous results
+            resultDiv.classList.remove('show', 'fake', 'real');
+            errorDiv.classList.remove('show');
+            
+            // Validate input
+            if (!text) {
+                showError('Please enter some text to analyze');
+                return;
+            }
+
+            // Show loading
+            loadingDiv.classList.add('show');
+            btn.disabled = true;
+
+            let lastError = null;
+
+            // Try each API URL
+            for (const apiUrl of API_URLS) {
+                try {
+                    console.log('Trying API URL:', apiUrl);
+                    
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ text: text }),
+                        mode: 'cors'
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`Server returned ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    console.log('API Response:', data);
+
+                    // Display result
+                    document.getElementById('resultLabel').textContent = 
+                        `This news is ${data.prediction}`;
+                    document.getElementById('confidence').textContent = 
+                        `Confidence: ${data.confidence}%`;
+                    document.getElementById('debugInfo').textContent = 
+                        `Raw score: ${data.raw_score.toFixed(6)} | API: ${apiUrl}`;
+
+                    resultDiv.classList.add('show');
+                    resultDiv.classList.add(data.prediction.toLowerCase());
+
+                    // Success! Exit the loop
+                    loadingDiv.classList.remove('show');
+                    btn.disabled = false;
+                    return;
+
+                } catch (error) {
+                    console.error(`Failed with ${apiUrl}:`, error);
+                    lastError = error;
+                    // Continue to next URL
+                }
+            }
+
+            // If we get here, all URLs failed
+            loadingDiv.classList.remove('show');
+            btn.disabled = false;
+            showError(`Connection failed! Make sure Flask API is running.\n\nLast error: ${lastError.message}\n\nTried URLs:\n${API_URLS.join('\n')}`);
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.innerHTML = message.replace(/\n/g, '<br>');
+            errorDiv.classList.add('show');
+        }
+
+        // Allow Enter key to submit (Ctrl+Enter for new line)
+        document.getElementById('newsText').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                analyzeNews();
+            }
+        });
+
+        // Test API connection on page load
+        window.addEventListener('load', async function() {
+            console.log('Testing API connection...');
+            try {
+                const response = await fetch('http://127.0.0.1:5000/', {mode: 'cors'});
+                if (response.ok) {
+                    console.log('✅ API connection successful!');
+                }
+            } catch (error) {
+                console.warn('⚠️ Could not connect to API on page load:', error.message);
+            }
+        });
+    </script>
+</body>
+</html>
